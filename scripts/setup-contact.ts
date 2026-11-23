@@ -35,6 +35,12 @@ function fail(msg: string): never {
 
 async function main() {
   console.log("\nAdvoFlow contact form setup. Secret values stay hidden while you paste them.\n");
+  // Check the Vercel login first, so nobody types five values only to have the last step fail.
+  const who = spawnSync("npx", ["--yes", "vercel", "whoami"], { encoding: "utf8" });
+  if (who.status !== 0 || /logged out/i.test(`${who.stdout}${who.stderr}`)) {
+    console.error("The Vercel command-line tool is not logged in. Run:  npx vercel login   then run this again.");
+    process.exit(1);
+  }
   const url = (await ask("1/5  Supabase Project URL (Settings → API, looks like https://abcd.supabase.co): ")).replace(/\/+$/, "");
   if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url)) fail("That is not a Supabase project URL.");
   const key = await ask("2/5  Supabase anon / publishable key (hidden): ", true);
@@ -48,22 +54,27 @@ async function main() {
 
   const vars: Record<string, string> = { SUPABASE_URL: url, SUPABASE_ANON_KEY: key, CONTACT_EMAIL_PROVIDER: "gmail", GMAIL_USER: gmail, GMAIL_APP_PASSWORD: appPassword, CONTACT_NOTIFY_TO: notify };
 
+  const FILE = ".env.local";
+  const keep = existsSync(FILE) ? readFileSync(FILE, "utf8").split("\n").filter((l) => !Object.keys(vars).some((k) => l.startsWith(`${k}=`))) : [];
+  while (keep.length && keep[keep.length - 1] === "") keep.pop();
+  writeFileSync(FILE, [...keep, ...Object.entries(vars).map(([k, v]) => `${k}=${v}`), ""].join("\n"), { mode: 0o600 });
+  chmodSync(FILE, 0o600);
+  console.log(`Saved to ${FILE} (git-ignored, readable by you only).`);
+
   for (const p of PROJECTS) {
     process.stdout.write(`Saving to Vercel project ${p.name}… `);
     const env = { ...process.env, VERCEL_ORG_ID: TEAM, VERCEL_PROJECT_ID: p.id };
     for (const [name, value] of Object.entries(vars)) {
       spawnSync("npx", ["--yes", "vercel", "env", "rm", name, "production", "--yes"], { env, stdio: "ignore" });
       const r = spawnSync("npx", ["--yes", "vercel", "env", "add", name, "production"], { env, input: value, stdio: ["pipe", "ignore", "pipe"] });
-      if (r.status !== 0) fail(`\nVercel did not accept ${name}${r.stderr ? ` (${String(r.stderr).split("\n").find((l) => /error/i.test(l))?.trim() ?? "see vercel login"})` : ""}.`);
+      if (r.status !== 0) {
+        console.error(`\nSaved on this Mac, but Vercel did not accept ${name}${r.stderr ? ` (${String(r.stderr).split("\n").find((l) => /error/i.test(l))?.trim() ?? "run npx vercel login"})` : ""}. Fix that and run this again.`);
+        process.exit(1);
+      }
     }
     console.log("done");
   }
 
-  const FILE = ".env.local";
-  const keep = existsSync(FILE) ? readFileSync(FILE, "utf8").split("\n").filter((l) => !Object.keys(vars).some((k) => l.startsWith(`${k}=`))) : [];
-  while (keep.length && keep[keep.length - 1] === "") keep.pop();
-  writeFileSync(FILE, [...keep, ...Object.entries(vars).map(([k, v]) => `${k}=${v}`), ""].join("\n"), { mode: 0o600 });
-  chmodSync(FILE, 0o600);
-  console.log(`Saved to ${FILE} as well (git-ignored).\n\nAll set. Now tell Claude "done" so it can redeploy and test.`);
+  console.log("\nAll set. Now tell Claude \"done\" so it can redeploy and test.");
 }
 void main();
