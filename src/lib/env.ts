@@ -40,6 +40,12 @@ const schema = z.object({
   SMS_DELIVERY: opt(z.enum(["log", "none"])),
   RESEND_API_KEY: opt(z.string()),
   EMAIL_FROM: opt(z.string()),
+  SUPABASE_URL: opt(z.string().url().refine((u) => u.startsWith("https://"), "must be your Supabase project URL, e.g. https://abcd.supabase.co")),
+  SUPABASE_ANON_KEY: opt(z.string()),
+  CONTACT_EMAIL_PROVIDER: opt(z.enum(["gmail", "resend"])),
+  GMAIL_USER: opt(z.string().email("must be the Gmail address that sends the emails")),
+  GMAIL_APP_PASSWORD: opt(z.string()),
+  CONTACT_NOTIFY_TO: opt(z.string().email("must be the email address that receives new enquiries")),
   VERCEL: opt(z.string()),
 });
 
@@ -83,6 +89,8 @@ export interface Env {
   resendApiKey: string;
   emailFrom: string;
   onVercel: boolean;
+  /** Website contact form: each enquiry is saved to Supabase (RLS, insert-only for the website) and emailed. */
+  contact: { supabaseUrl: string; supabaseKey: string; provider: "gmail" | "resend" | "none"; gmailUser: string; gmailAppPassword: string; notifyTo: string };
   issues: EnvIssue[];
 }
 
@@ -128,6 +136,12 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
   if (researchConnector === "opendata" && !raw.DATABASE_URL) issues.push({ variable: "RESEARCH_CONNECTOR", message: '"opendata" needs DATABASE_URL (the judgments are stored in PostgreSQL)' });
   if (researchConnector === "indiankanoon" && !raw.INDIAN_KANOON_API_TOKEN) issues.push({ variable: "INDIAN_KANOON_API_TOKEN", message: 'is required when RESEARCH_CONNECTOR is "indiankanoon"' });
 
+  // Contact form email: Gmail (with an app password) or Resend (with a verified domain), whichever is configured.
+  const gmailReady = !!(raw.GMAIL_USER && raw.GMAIL_APP_PASSWORD);
+  const contactProvider: Env["contact"]["provider"] = raw.CONTACT_EMAIL_PROVIDER ?? (gmailReady ? "gmail" : raw.RESEND_API_KEY && raw.EMAIL_FROM ? "resend" : "none");
+  if (contactProvider === "gmail" && !gmailReady) issues.push({ variable: "GMAIL_APP_PASSWORD", message: 'GMAIL_USER and GMAIL_APP_PASSWORD are both required when CONTACT_EMAIL_PROVIDER is "gmail"' });
+  if (!!raw.SUPABASE_URL !== !!raw.SUPABASE_ANON_KEY) issues.push({ variable: raw.SUPABASE_URL ? "SUPABASE_ANON_KEY" : "SUPABASE_URL", message: "SUPABASE_URL and SUPABASE_ANON_KEY must both be set for the contact form to save enquiries" });
+
   return {
     appUrl: raw.APP_URL ?? null,
     authMode,
@@ -166,6 +180,14 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
     resendApiKey: raw.RESEND_API_KEY ?? "",
     emailFrom: raw.EMAIL_FROM ?? "",
     onVercel,
+    contact: {
+      supabaseUrl: (raw.SUPABASE_URL ?? "").replace(/\/+$/, ""),
+      supabaseKey: raw.SUPABASE_ANON_KEY ?? "",
+      provider: contactProvider,
+      gmailUser: raw.GMAIL_USER ?? "",
+      gmailAppPassword: (raw.GMAIL_APP_PASSWORD ?? "").replace(/\s+/g, ""), // Google shows it in groups of four
+      notifyTo: raw.CONTACT_NOTIFY_TO ?? raw.GMAIL_USER ?? "",
+    },
     issues,
   };
 }

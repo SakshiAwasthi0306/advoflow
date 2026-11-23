@@ -354,6 +354,19 @@
 @keyframes empty-spark { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1.2); } }
 @keyframes flame { to { transform: scale(1.15) rotate(-6deg); } }
 
+/* Public landing page (/welcome). */
+@layer components {
+  .lp-aura { background: radial-gradient(700px 360px at 85% 10%, rgb(var(--c-accent) / .12), transparent 70%), radial-gradient(600px 320px at 0% 60%, rgb(var(--c-ai) / .08), transparent 70%); }
+  .lp-rise { animation: af-enter 700ms cubic-bezier(.2, .8, .2, 1) backwards; }
+  .lp-rise-2 { animation-delay: 150ms; }
+  .lp-mark { background: linear-gradient(rgb(var(--c-accent) / .22), rgb(var(--c-accent) / .22)) no-repeat 0 100% / 0% 100%; color: inherit; border-radius: 3px; animation: lp-mark 700ms 900ms cubic-bezier(.2, .8, .2, 1) forwards; }
+  .lp-mark-2 { animation-delay: 1500ms; }
+  .lp-fact { animation: af-enter 600ms cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: 1300ms; }
+  .lp-fact-2 { animation-delay: 1700ms; } .lp-fact-3 { animation-delay: 2100ms; }
+  .lp-sent { animation: af-enter 500ms cubic-bezier(.2, .8, .2, 1) backwards; }
+}
+@keyframes lp-mark { to { background-size: 100% 100%; } }
+
 /* People who ask for less motion get none. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }

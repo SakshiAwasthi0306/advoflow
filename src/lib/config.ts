@@ -31,6 +31,7 @@ export const config = {
   smsDelivery: env.smsDelivery,
   resendApiKey: env.resendApiKey,
   emailFrom: env.emailFrom,
+  contact: env.contact,
   maxUploadBytes: 15 * 1024 * 1024,
   /** Which AI reads court orders here: Gemini directly, else Gemini via OpenRouter, else Anthropic, else the rule-based extractor. */
   aiProvider: (env.authMode === "demo" && !env.aiInDemo ? "rules" : env.geminiKey ? "gemini" : env.openRouterKey ? "openrouter" : env.anthropicKey ? "anthropic" : "rules") as "gemini" | "openrouter" | "anthropic" | "rules",
@@ -69,6 +70,7 @@ export function integrationStatus() {
     twoStep: config.twoStepLogin === "required" ? { live: true, label: "Required: password, then a code sent by email" } : { live: false, label: "Off: password only (TWO_STEP_LOGIN=off)" },
     email: config.emailDelivery === "resend" ? { live: true, label: "Sign-in codes sent by email (Resend)" } : { live: false, label: config.emailDelivery === "log" ? "Sign-in codes written to the server log (development only)" : "Not configured: sign-in codes cannot be sent" },
     sms: config.smsDelivery === "log" ? { live: false, label: "Mobile codes written to the server log (development only)" } : { live: false, label: "No SMS provider: mobile numbers cannot be verified yet" },
+    contactForm: config.contact.supabaseUrl && config.contact.provider !== "none" ? { live: true, label: `Website enquiries saved to Supabase and emailed (${config.contact.provider === "gmail" ? "Gmail" : "Resend"})` } : { live: false, label: config.contact.supabaseUrl ? "Enquiries saved to Supabase; email not configured" : "Not connected: set SUPABASE_URL and SUPABASE_ANON_KEY" },
     calendar: { live: false, label: "CSV export only; no live calendar sync" },
     messaging: { live: false, label: "WhatsApp hand-off link only; nothing is sent automatically" },
   };

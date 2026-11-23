@@ -105,6 +105,9 @@ export function Shell({ children, office, user, role, alerts, reviewCount, modeN
     return () => { document.removeEventListener("click", h); document.removeEventListener("keydown", k); };
   }, []);
   const urgent = alerts.filter((a) => a.tone === "danger").length;
+  const path = usePathname();
+  // The public landing page has its own header and footer.
+  if (path === "/welcome") return <>{children}</>;
 
   return (
     <div className="min-h-screen lg:pl-[248px]">

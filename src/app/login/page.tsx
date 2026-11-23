@@ -26,7 +26,7 @@ export default async function Login({ searchParams }: { searchParams: { notice?:
     >
       {searchParams.notice && NOTICES[searchParams.notice] && <p role="status" className="mb-4 rounded-lg border border-navy-100 bg-navy-50 px-3 py-2 text-sm">{NOTICES[searchParams.notice]}</p>}
       <LoginForm />
-      <Link className="link mt-4 block text-sm" href="/forgot-password">Forgot password?</Link>
+      <div className="mt-4 flex justify-between text-sm"><Link className="link" href="/forgot-password">Forgot password?</Link><Link className="link" href="/welcome">About AdvoFlow</Link></div>
     </AuthFrame>
   );
 }
