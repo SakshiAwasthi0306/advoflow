@@ -153,3 +153,13 @@ invalid key / timeouts / 5xx with bounded retries), `tests/ai-config.test.ts` (n
 number rejected, native digits, drafts never overwrite a sent message, roles), `tests/ai-review.test.ts` (no writes before confirmation, only approved fields, field review record, roles, other
 offices, confirmed dates protected). Over HTTP: `tests/ai.e2e.test.ts` (authentication, office isolation, explicit
 confirmation, configuration error without a key, judgments table untouched).
+
+## Ask (Pinecone Assistant)
+
+The **Ask** page (`/ask`) chats with a Pinecone Assistant (`PINECONE_ASSISTANT`, default `mimi`) that answers only from
+the documents uploaded to it in the Pinecone console, with numbered citations (file name and pages).
+
+- Set `PINECONE_API_KEY` in the server environment (Vercel → Settings → Environment Variables), then redeploy. Server-side only; never `NEXT_PUBLIC_`.
+- `POST /api/ai/ask { messages: [{ role, content }] }` streams NDJSON events: `text`, `citation`, `end`, or `error` if it fails mid-answer.
+- Counts against the same AI limits as the other features (per person, per office, site-wide). Off on the public demo unless `AI_IN_DEMO=true`.
+- Nothing is stored in AdvoFlow. The question and the conversation so far go to Pinecone. Code: `src/lib/ai/assistant.ts`. Tests: `tests/ai-assistant.test.ts`.

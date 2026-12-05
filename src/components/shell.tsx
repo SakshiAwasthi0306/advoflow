@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { BarChart3, Bell, BookOpen, CalendarDays, ChevronRight, FileText, LayoutDashboard, ListChecks, Menu, NotebookTabs, Search, Settings, Upload, Users, X } from "lucide-react";
+import { BarChart3, Bell, BookOpen, CalendarDays, ChevronRight, FileText, LayoutDashboard, ListChecks, Menu, MessagesSquare, NotebookTabs, Search, Settings, Upload, Users, X } from "lucide-react";
 import { Seal } from "./ui";
 
 // Navigation grouped the way an advocate's day is: today, the practice, documents and research, and the office.
@@ -18,6 +18,7 @@ const GROUPS: { label: string | null; items: { href: string; label: string; icon
   { label: "Orders & research", items: [
     { href: "/upload", label: "Court orders", icon: FileText },
     { href: "/research", label: "Legal research", icon: BookOpen },
+    { href: "/ask", label: "Ask", icon: MessagesSquare },
   ] },
   { label: "Office", items: [
     { href: "/reports", label: "Reports", icon: BarChart3 },

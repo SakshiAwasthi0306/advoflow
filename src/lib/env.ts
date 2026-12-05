@@ -25,6 +25,8 @@ const schema = z.object({
   OPENROUTER_MODEL: opt(z.string().regex(/^[a-z0-9-]+\/[a-z0-9.:-]+$/, "must be an OpenRouter model id such as google/gemini-3.8-flash")),
   AI_ZERO_DATA_RETENTION: opt(z.enum(["true", "false"])),
   AI_IN_DEMO: opt(z.enum(["true", "false"])),
+  PINECONE_API_KEY: opt(z.string()),
+  PINECONE_ASSISTANT: opt(z.string().regex(/^[a-z0-9-]{1,63}$/, "must be a Pinecone assistant name such as mimi")),
   AI_TIMEOUT_MS: opt(z.coerce.number().int().min(5_000).max(120_000)),
   AI_MAX_OUTPUT_TOKENS: opt(z.coerce.number().int().min(1_024).max(65_536)),
   AI_MAX_INPUT_CHARS: opt(z.coerce.number().int().min(2_000).max(400_000)),
@@ -75,6 +77,8 @@ export interface Env {
   aiZeroRetention: boolean;
   /** AI is used on sign-in deployments; the shared public demo keeps the rule-based extractor unless AI_IN_DEMO=true. */
   aiInDemo: boolean;
+  /** Pinecone Assistant answering questions from the documents uploaded to it (the "Ask" page). */
+  pinecone: { key: string; assistant: string };
   ai: { timeoutMs: number; maxOutputTokens: number; maxInputChars: number; userHourlyLimit: number; officeDailyLimit: number; siteDailyLimit: number };
   researchConnector: "demo" | "indiankanoon" | "opendata" | "none";
   indianKanoonToken: string;
@@ -161,6 +165,7 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
     openRouterModel: raw.OPENROUTER_MODEL ?? "google/gemini-3.8-flash",
     aiZeroRetention: raw.AI_ZERO_DATA_RETENTION !== "false",
     aiInDemo: raw.AI_IN_DEMO === "true",
+    pinecone: { key: raw.PINECONE_API_KEY ?? "", assistant: raw.PINECONE_ASSISTANT ?? "mimi" },
     ai: {
       timeoutMs: raw.AI_TIMEOUT_MS ?? 30_000,
       maxOutputTokens: raw.AI_MAX_OUTPUT_TOKENS ?? 8_192,
