@@ -18,7 +18,7 @@ export type AskEvent =
 let cached: Assistant | null = null;
 function assistant() {
   if (!usesAssistant()) throw new AIError("not_configured", "pinecone_key_missing");
-  cached ??= new Pinecone({ apiKey: config.pinecone.key }).assistant({ name: config.pinecone.assistant });
+  cached ??= new Pinecone({ apiKey: config.pinecone.key }).assistant({ name: config.pinecone.assistant, ...(config.pinecone.host ? { host: config.pinecone.host } : {}) });
   return cached;
 }
 
@@ -31,6 +31,7 @@ function mapError(e: unknown): AIError {
   if (e instanceof Errors.PineconeBadRequestError || e instanceof Errors.PineconePayloadTooLargeError) return new AIError("bad_request", "pinecone_bad_request");
   if (e instanceof Errors.PineconeTimeoutError) return new AIError("timeout", "pinecone_timeout");
   if (e instanceof Error && /429|rate|quota/i.test(e.message)) return new AIError("quota", "pinecone_rate_limited");
+  logger.warn("ai.assistant_unexpected_error", { name: e instanceof Error ? e.name : typeof e, message: e instanceof Error ? e.message.slice(0, 200) : "" });
   return new AIError("unavailable", e instanceof Error ? e.name : "pinecone_error");
 }
 

@@ -63,18 +63,18 @@ describe("Pinecone Assistant (Ask)", () => {
   });
 
   it("maps setup errors to safe AI errors", async () => {
-    h.chatStream.mockRejectedValueOnce(new Errors.PineconeAuthorizationError("bad key sk-secret"));
+    h.chatStream.mockRejectedValueOnce(new Errors.PineconeAuthorizationError({ status: 401, body: "bad key sk-secret" }));
     const e1 = await askAssistant([{ role: "user", content: "q" }], { requestId: "r" }).catch((e) => e);
     expect(e1).toBeInstanceOf(AIError);
     expect(e1.kind).toBe("invalid_key");
     expect(e1.message).not.toContain("sk-secret");
 
-    h.chatStream.mockRejectedValueOnce(new Errors.PineconeNotFoundError("no assistant"));
+    h.chatStream.mockRejectedValueOnce(new Errors.PineconeNotFoundError({ status: 404 }));
     expect((await askAssistant([{ role: "user", content: "q" }], { requestId: "r" }).catch((e) => e)).kind).toBe("model_not_found");
   });
 
   it("maps a failure mid-answer after the text so far", async () => {
-    h.chatStream.mockResolvedValueOnce(chunks([{ ...base, type: "content_chunk", delta: { content: "Partial" } }], new Errors.PineconeUnavailableError("down")));
+    h.chatStream.mockResolvedValueOnce(chunks([{ ...base, type: "content_chunk", delta: { content: "Partial" } }], new Errors.PineconeUnavailableError({ status: 503 })));
     const seen: AskEvent[] = [];
     const err = await (async () => { for await (const e of await askAssistant([{ role: "user", content: "q" }], { requestId: "r" })) seen.push(e); })().catch((e) => e);
     expect(seen).toEqual([{ type: "text", text: "Partial" }]);

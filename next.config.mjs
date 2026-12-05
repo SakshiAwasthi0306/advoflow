@@ -2,7 +2,7 @@
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  experimental: { serverComponentsExternalPackages: ["pdfjs-dist", "pg", "@node-rs/argon2"] },
+  experimental: { serverComponentsExternalPackages: ["pdfjs-dist", "pg", "@node-rs/argon2", "@pinecone-database/pinecone"] },
   async headers() {
     return [{
       source: "/(.*)",
