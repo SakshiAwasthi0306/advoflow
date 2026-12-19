@@ -6,6 +6,11 @@ export interface GuideSection { id: string; title: string; href: string | null; 
 
 export const GUIDE: GuideSection[] = [
   {
+    id: "saathi", title: "Saathi, the help chatbot", href: null,
+    keywords: "saathi chatbot bot you yourself help helper assistant capabilities can",
+    body: `Saathi is the chat helper in the bottom-right corner of every page. Ask how anything in AdvoFlow works: recording and confirming court orders, the case diary, hearings, tasks, clients and client updates, legal research, reports, settings and your account. With AI switched on, Saathi can also look up your own cases, hearings, tasks and clients, e.g. "Which tasks are overdue?" or "What hearings do I have this week?". Saathi can't change anything for you, it points you to the right page. It is separate from the Ask page (/ask), which answers from documents uploaded to the Pinecone Assistant.`,
+  },
+  {
     id: "about", title: "What AdvoFlow is", href: null,
     keywords: "about overview what advoflow",
     body: `AdvoFlow is a court diary and practice assistant for advocates and chambers in India. You upload a court order; AdvoFlow reads it, proposes the next hearing date, tasks and client updates, and nothing is saved until an advocate confirms it. It also keeps the case diary, hearings calendar, tasks, clients, reports and legal research for the office. AI suggestions are marked as drafts ("pencil") until confirmed ("ink").`,

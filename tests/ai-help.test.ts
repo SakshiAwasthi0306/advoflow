@@ -48,6 +48,7 @@ describe("help guide", () => {
     expect(matchGuide("export my data")[0].id).toBe("settings");
     expect(matchGuide("change my password")[0].id).toBe("account");
     expect(matchGuide("how do clients get updates in Tamil")[0].id).toBe("clients");
+    expect(matchGuide("What can you help me with?")[0].id).toBe("saathi");
     expect(matchGuide("???")).toEqual([]);
   });
 });

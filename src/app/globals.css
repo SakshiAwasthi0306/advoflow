@@ -368,6 +368,30 @@
 @keyframes lp-mark { to { background-size: 100% 100%; } }
 
 /* People who ask for less motion get none. */
+/* Saathi, the help chatbot character */
+.saathi { overflow: visible; }
+.saathi-body { transform-origin: 32px 56px; animation: saathi-bob 3.2s ease-in-out infinite; }
+.saathi-blink { transform-box: fill-box; transform-origin: center; animation: saathi-blink 4.6s infinite; }
+.saathi-thinking .saathi-body { animation: saathi-tilt 1.6s ease-in-out infinite; }
+.saathi-happy .saathi-body { animation: saathi-hop .6s ease-out 1; }
+.saathi-sad .saathi-body { animation: saathi-droop .7s ease-out 1 forwards; }
+.saathi-hand { transform-origin: 52px 30px; animation: saathi-wave .9s ease-in-out 2; }
+.saathi-dots circle { animation: saathi-dot 1.2s ease-in-out infinite; }
+.saathi-dots circle:nth-child(2) { animation-delay: .15s; }
+.saathi-dots circle:nth-child(3) { animation-delay: .3s; }
+.saathi-launch:hover .saathi-body { animation: saathi-hop .5s ease-out 1; }
+.saathi-nudge { animation: af-pop .45s cubic-bezier(.2,.9,.3,1.2) both; transform-origin: bottom right; }
+.saathi-msg { animation: af-rise .25s ease-out both; }
+.saathi-caret::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 1px; vertical-align: -2px; background: rgb(var(--c-ai)); animation: saathi-caret .8s steps(1) infinite; }
+@keyframes saathi-bob { 50% { transform: translateY(-1.6px); } }
+@keyframes saathi-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes saathi-tilt { 50% { transform: rotate(-6deg) translateY(-1px); } }
+@keyframes saathi-hop { 30% { transform: translateY(-5px) scale(1.04, .97); } 60% { transform: translateY(0) scale(.97, 1.03); } }
+@keyframes saathi-droop { to { transform: translateY(1.5px) rotate(3deg); } }
+@keyframes saathi-wave { 25% { transform: rotate(-18deg); } 75% { transform: rotate(14deg); } }
+@keyframes saathi-dot { 50% { transform: translateY(-2px); opacity: .45; } }
+@keyframes saathi-caret { 50% { opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   .af-aurora, .af-halo { display: none; }
