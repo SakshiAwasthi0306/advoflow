@@ -163,3 +163,11 @@ the documents uploaded to it in the Pinecone console, with numbered citations (f
 - `POST /api/ai/ask { messages: [{ role, content }] }` streams NDJSON events: `text`, `citation`, `end`, or `error` if it fails mid-answer.
 - Counts against the same AI limits as the other features (per person, per office, site-wide). Off on the public demo unless `AI_IN_DEMO=true`.
 - Nothing is stored in AdvoFlow. The question and the conversation so far go to Pinecone. Code: `src/lib/ai/assistant.ts`. Tests: `tests/ai-assistant.test.ts`.
+
+## Help chatbot
+
+A chat bubble at the bottom right of every signed-in page answers questions about using AdvoFlow and about the
+office's own cases, hearings, tasks and clients (`POST /api/ai/help`). The model gets the help guide
+(`src/lib/help/guide.ts`) and a compact snapshot of the office's records (no phone numbers, emails or notes), answers in
+plain text and links only to pages that exist. It cannot change anything. Without AI (the public demo) it answers with
+the best-matching guide section. Same AI limits as the other features. Tests: `tests/ai-help.test.ts`.

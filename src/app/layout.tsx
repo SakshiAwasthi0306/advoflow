@@ -10,7 +10,8 @@ import { getStore } from "@/lib/store";
 import { loadWorkspace } from "@/lib/services/workspace";
 import { caseSummary, dashboard } from "@/lib/services/queries";
 import { formatDate, todayIST } from "@/lib/dates";
-import { config } from "@/lib/config";
+import { config, usesAIService } from "@/lib/config";
+import { AskBot } from "@/components/ask-bot";
 
 export const metadata: Metadata = { title: { default: "AdvoFlow", template: "%s · AdvoFlow" }, description: "Court diary, order review and legal research for advocates" };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: [{ media: "(prefers-color-scheme: light)", color: "#F5F7FA" }, { media: "(prefers-color-scheme: dark)", color: "#0B1421" }] };
@@ -60,6 +61,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             {children}
           </Shell>
           <CommandPalette cases={peek} />
+          <AskBot aiOn={usesAIService()} />
         </ToastProvider>
         <CasePeek cases={peek} />
         <Motion />
