@@ -97,6 +97,14 @@ describe("answers", () => {
     expect(all).toContain("When is its next hearing?");
   });
 
+  it("answers from the guide when the AI key is rejected, instead of showing an error", async () => {
+    h.fetch.mockResolvedValue(new Response(JSON.stringify({ error: { code: 401, message: "No auth credentials found" } }), { status: 401 }));
+    const r = await answerHelp(office(), [{ role: "user", content: "How do I change my password?" }], opts);
+    expect(r.mode).toBe("guide");
+    expect(r.answer).toContain("AI is unavailable right now");
+    expect(r.links.map((l) => l.href)).toContain("/profile");
+  });
+
   it("ignores links to pages the app does not have", () => {
     expect(linksIn("Go to /reports, /cases/case_1, /admin and https://x.test/tasks", office())).toEqual([{ title: "Reports", href: "/reports" }, { title: "O.S. No. 3141/2025", href: "/cases/case_1" }]);
   });

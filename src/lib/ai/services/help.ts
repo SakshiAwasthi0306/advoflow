@@ -1,4 +1,5 @@
 import "server-only";
+import { AIError } from "../errors";
 import { usesAIService } from "../../config";
 import { formatDate, todayIST } from "../../dates";
 import { GUIDE, guideText, matchGuide } from "../../help/guide";
@@ -94,13 +95,11 @@ export function linksIn(answer: string, ws: Workspace): HelpAnswer["links"] {
 
 export async function answerHelp(ws: Workspace, messages: HelpMessage[], meta: { requestId: string; deadlineAt: number }): Promise<HelpAnswer> {
   const question = messages.at(-1)!.content;
-  if (!usesAIService()) {
-    const hits = matchGuide(question);
-    if (!hits.length) return { mode: "guide", links: [], answer: "I couldn't find that in the AdvoFlow guide. Try asking about orders, cases, hearings, tasks, clients, research, reports or settings." };
-    return { mode: "guide", links: hits.filter((s) => s.href).map((s) => ({ title: s.title, href: s.href! })), answer: hits.map((s) => `${s.title}\n${s.body}`).join("\n\n") };
-  }
+  if (!usesAIService()) return fromGuide(question);
   const transcript = messages.map((m) => `${m.role === "user" ? "User" : "Assistant"}: ${m.content}`).join("\n\n");
-  const r = await generate({
+  let r: Awaited<ReturnType<typeof generate>>;
+  try {
+    r = await generate({
     task: "help.answer",
     requestId: meta.requestId,
     system: SYSTEM(guideText(), workspaceSnapshot(ws)),
@@ -109,6 +108,19 @@ export async function answerHelp(ws: Workspace, messages: HelpMessage[], meta: {
     maxOutputTokens: 1_500,
     deadlineAt: meta.deadlineAt,
   });
+  } catch (e) {
+    // The AI provider failed (bad key, outage, timeout...): answer from the guide rather than show an error.
+    if (!(e instanceof AIError)) throw e;
+    console.warn(JSON.stringify({ event: "help.ai_fallback", requestId: meta.requestId, kind: e.kind }));
+    const g = fromGuide(question);
+    return { ...g, answer: `(AI is unavailable right now, so this is from the AdvoFlow guide.)\n\n${g.answer}` };
+  }
   const answer = r.text.trim();
   return { mode: "ai", answer, links: linksIn(answer, ws) };
+}
+
+function fromGuide(question: string): HelpAnswer {
+  const hits = matchGuide(question);
+  if (!hits.length) return { mode: "guide", links: [], answer: "I couldn't find that in the AdvoFlow guide. Try asking about orders, cases, hearings, tasks, clients, research, reports or settings." };
+  return { mode: "guide", links: hits.filter((s) => s.href).map((s) => ({ title: s.title, href: s.href! })), answer: hits.map((s) => `${s.title}\n${s.body}`).join("\n\n") };
 }
